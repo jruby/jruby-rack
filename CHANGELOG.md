@@ -96,6 +96,7 @@ Breaking Ruby API changes (only relevant for users extending the Ruby API)
 - fix: detect Transfer-Encoding/Content-Length headers case-insensitively
 - chore: revert `rack.version` value to be Rack 2.2 spec conformant
 - fix: do not mutate (potentially frozen) response header values when writing
+- build(deps): Update (bundled) rack to 2.2.26
 
 ## 1.2.8
 
