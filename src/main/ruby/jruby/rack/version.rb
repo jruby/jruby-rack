@@ -8,6 +8,6 @@
 
 module JRuby
   module Rack
-    VERSION = '1.2.9'
+    VERSION = '1.2.10.SNAPSHOT'
   end
 end
