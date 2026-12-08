@@ -15,10 +15,32 @@ For more information on Rack, visit http://rack.github.io/.
 ## Compatibility
 
 | JRuby-Rack Series                                              | Status        | Rack      | JRuby      | Java | Rails     | Servlet API (min → mostly supported) | Notes |
-|----------------------------------------------------------------|---------------|-----------|------------|------|-----------|--------------------------------------|-------|
+|----------------------------------------------------------------|---------------|-----------|-------------|------|-----------|--------------------------------------|-----------------------------------------------------------|
+| **2.0** (_master_)                                             | Maintained    | 2.2 → 3.2 | 10.0 → 10.1 | 21+  | 7.2 → 8.1 | 5.0 → 6.1 (Jakarta EE 9 → 11)        | ❌ Servlet < 5.0 containers will not work                 |
+| [**1.3**](https://github.com/jruby/jruby-rack/tree/1.3-stable) | Maintained    | 2.2 → 3.2 | 10.0 → 10.1 | 21+  | 7.2 → 8.1 | 4.0 (Java EE 8)                      | ✅ _Unofficial_: Rails 6.1 → 7.1 untested, but likely OK. |
 | [**1.2**](https://github.com/jruby/jruby-rack/tree/1.2-stable) | EOL @ 2026-09 | 2.2       | 9.3 → 10.1 | 8+   | 5.0 → 8.1 | 3.0 → 4.0 (Java EE 6 → 8)            |       |
 | [**1.1**](https://github.com/jruby/jruby-rack/tree/1.1-stable) | EOL @ 2024-05 | 1.x → 2.2 | 1.6 → 9.4  | 6+   | 2.1 → 5.2 | 2.5 → 4.0 (Java EE 5 → 8)            |       |
 | [**1.0**](https://github.com/jruby/jruby-rack/tree/1.0.10)     | EOL @ 2011-11 | 0.9 → 1.x | 1.1 → 1.9  | 5+   | 2.1 → 3.x | 2.5 (Java EE 5)                      |       |
+
+### Which version to use?
+
+| Situation                                           | Version                  | Implied Requirements  |
+|-----------------------------------------------------|--------------------------|-----------------------| 
+| Servlet 5.0+ container (`jakarta.` namespace)       | `~> 2.0.0`               | JRuby 10.0+, Java 21+ |
+| → Jetty 11 or Jetty 12 with `ee9`, `ee10` or `ee11` | ꜛ                        | ꜛ                     |
+| → Tomcat 10+                                        | ꜛ                        | ꜛ                     |
+| → JBoss EAP 8+                                      | ꜛ                        | ꜛ                     |
+| Servlet 4.0 container (`javax.` namespace)          | `~> 1.3.0`               | JRuby 10.0+, Java 21+ |
+| → Jetty 12 with `ee8`                               | ꜛ                        | ꜛ                     |
+| → Jetty 9 or 10                                     | ꜛ                        | ꜛ                     |
+| → Tomcat 9                                          | ꜛ                        | ꜛ                     |
+| → JBoss EAP 7.4                                     | ꜛ                        | ꜛ                     |
+| Rack 3.x support requried                           | `~> 1.3.0` or `~> 2.0.0` | JRuby 10.0+, Java 21+ |
+| Servlet <= 3.0 container                            | `~> 1.2.0` (EOL)         | Rack 2.2 only         |
+| JRuby 9.3, 9.4 or Java < 21 required                | `~> 1.2.0` (EOL)                        | Rack 2.2 only                     |
+
+This ignores use of the Tomcat Migration Tool to convert a `javax`-namespace WAR to a `jakarta`-namespace WAR, which is 
+untested with JRuby-Rack and likely does not work correctly with JRuby's Ruby-to-Java interop.
 
 ## Getting Started
 
