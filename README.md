@@ -22,6 +22,26 @@ For more information on Rack, visit http://rack.github.io/.
 | [**1.1**](https://github.com/jruby/jruby-rack/tree/1.1-stable) | EOL @ 2024-05 | 1.x → 2.2 | 1.6  → 9.4  | 6+   | 2.1 → 5.2 | 2.5 → 4.0 (Java    EE 5 → 8)         |                                                           |
 | [**1.0**](https://github.com/jruby/jruby-rack/tree/1.0.10)     | EOL @ 2011-11 | 0.9 → 1.x | 1.1  → 1.9  | 5+   | 2.1 → 3.x | 2.5       (Java    EE 5)             |                                                           |
 
+### Which version to use?
+
+| Situation                                           | Version                  | Implied Requirements  |
+|-----------------------------------------------------|--------------------------|-----------------------| 
+| Servlet 5.0+ container (`jakarta.` namespace)       | `~> 2.0.0`               | JRuby 10.0+, Java 21+ |
+| → Jetty 11 or Jetty 12 with `ee9`, `ee10` or `ee11` | ꜛ                        | ꜛ                     |
+| → Tomcat 10+                                        | ꜛ                        | ꜛ                     |
+| → JBoss EAP 8+                                      | ꜛ                        | ꜛ                     |
+| Servlet 4.0 container (`javax.` namespace)          | `~> 1.3.0`               | JRuby 10.0+, Java 21+ |
+| → Jetty 12 with `ee8`                               | ꜛ                        | ꜛ                     |
+| → Jetty 9 or 10                                     | ꜛ                        | ꜛ                     |
+| → Tomcat 9                                          | ꜛ                        | ꜛ                     |
+| → JBoss EAP 7.4                                     | ꜛ                        | ꜛ                     |
+| Rack 3.x support requried                           | `~> 1.3.0` or `~> 2.0.0` | JRuby 10.0+, Java 21+ |
+| Servlet <= 3.0 container                            | `~> 1.2.0` (EOL)         | Rack 2.2 only         |
+| JRuby 9.3, 9.4 or Java < 21 required                | `~> 1.2.0` (EOL)                        | Rack 2.2 only                     |
+
+This ignores use of the Tomcat Migration Tool to convert a `javax`-namespace WAR to a `jakarta`-namespace WAR, which is 
+untested with JRuby-Rack and likely does not work correctly with JRuby's Ruby-to-Java interop.
+
 ## Getting Started
 
 The most-common way to use JRuby-Rack with a Java server is to get [Warbler][1].
