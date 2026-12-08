@@ -37,7 +37,7 @@ For more information on Rack, visit http://rack.github.io/.
 | → JBoss EAP 7.4                                     | ꜛ                        | ꜛ                     |
 | Rack 3.x support requried                           | `~> 1.3.0` or `~> 2.0.0` | JRuby 10.0+, Java 21+ |
 | Servlet <= 3.0 container                            | `~> 1.2.0` (EOL)         | Rack 2.2 only         |
-| JRuby 9.3, 9.4 or Java < 21 required                | `~> 1.2.0` (EOL)                        | Rack 2.2 only                     |
+| JRuby 9.3, 9.4 or Java < 21 required                | `~> 1.2.0` (EOL)         | Rack 2.2 only         |
 
 This ignores use of the Tomcat Migration Tool to convert a `javax`-namespace WAR to a `jakarta`-namespace WAR, which is 
 untested with JRuby-Rack and likely does not work correctly with JRuby's Ruby-to-Java interop.
