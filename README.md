@@ -10,7 +10,36 @@ JRuby-Rack is a lightweight adapter for the Java Servlet environment that allows
 any (Ruby) Rack-based application to run unmodified in a Java Servlet container.
 JRuby-Rack supports Rails as well as any Rack-compatible Ruby web framework.
 
-For more information on Rack, visit http://rack.github.io/.
+For more information on Rack, visit https://github.com/rack/rack.
+
+## Getting Started
+
+The most-common way to use JRuby-Rack with a Java server is to use [Warbler][1] to bundle your application
+as a WAR file for deployment to a Java web server / servlet container.
+
+Warbler ensures both JRuby-Rack and your application dependencies get placed in a WAR file it builds, with appropriate
+configuration to boot your application via JRuby-Rack, and default isolation from the wrapping environment.
+
+e.g Warbler-packaging via JRuby and Bundler:
+```ruby
+source 'https://rubygems.org'
+
+ruby RUBY_VERSION
+
+gem 'myframework', '~> 1.2.3' # e.g rails, sinatra, camping etc
+# gem 'rack', '~> 2.2.0' # If you want to restrict to a particular Rack version
+
+group :development do
+  gem 'jruby-jars', JRUBY_VERSION
+  gem 'warbler'
+  gem 'jruby-rack'
+end
+```
+
+```shell
+bundle install
+bundle exec warble war # produces a .war file for deployment to a standalone Java web server
+```
 
 ## Compatibility
 
@@ -24,49 +53,80 @@ For more information on Rack, visit http://rack.github.io/.
 
 ### Which version to use?
 
-| Situation                                           | Version                  | Implied Requirements  |
-|-----------------------------------------------------|--------------------------|-----------------------| 
-| Servlet 5.0+ container (`jakarta.` namespace)       | `~> 2.0.0`               | JRuby 10.0+, Java 21+ |
-| → Jetty 11 or Jetty 12 with `ee9`, `ee10` or `ee11` | ꜛ                        | ꜛ                     |
-| → Tomcat 10+                                        | ꜛ                        | ꜛ                     |
-| → JBoss EAP 8+                                      | ꜛ                        | ꜛ                     |
-| Servlet 4.0 container (`javax.` namespace)          | `~> 1.3.0`               | JRuby 10.0+, Java 21+ |
-| → Jetty 12 with `ee8`                               | ꜛ                        | ꜛ                     |
-| → Jetty 9 or 10                                     | ꜛ                        | ꜛ                     |
-| → Tomcat 9                                          | ꜛ                        | ꜛ                     |
-| → JBoss EAP 7.4                                     | ꜛ                        | ꜛ                     |
-| Rack 3.x support requried                           | `~> 1.3.0` or `~> 2.0.0` | JRuby 10.0+, Java 21+ |
-| Servlet <= 3.0 container                            | `~> 1.2.0` (EOL)         | Rack 2.2 only         |
-| JRuby 9.3, 9.4 or Java < 21 required                | `~> 1.2.0` (EOL)         | Rack 2.2 only         |
+| Environment                                      | JRuby-Rack Version       | Implied Requirements        | Maintained |
+|--------------------------------------------------|--------------------------|-----------------------------|------------|
+| 📦 Servlet 5.0+ container (`jakarta.` namespace) | `~> 2.0.0`               | JRuby 10.0+, Java 21+       | ✅         |
+| → Jetty 11 or Jetty 12 with `ee9`+               | ꜛ                        | ꜛ                           | ✅         |
+| → Tomcat 10+ [^tc]                               | ꜛ                        | ꜛ                           | ✅         |
+| → Wildfly 30+                                    | ꜛ                        | ꜛ                           | ☑️ [^s]    |
+| → JBoss EAP 8.1+                                 | ꜛ                        | ꜛ                           | ☑️ [^s]    |
+| → Wildfly 27 → 29                                | ❌                       | No compatible JRuby version | ❌         |
+| → JBoss EAP 8.0                                  | ❌                       | No compatible JRuby version | ❌         |
+| 📦 Servlet 4.0 container (`javax.` namespace)    | `~> 1.3.0`               | JRuby 10.0+, Java 21+       | ✅         |
+| → Jetty 12 with `ee8`                            | ꜛ                        | ꜛ                           | ✅         |
+| → Jetty 9.4 → 10                                 | ꜛ                        | ꜛ                           | ✅         |
+| → Tomcat 9 [^tc]                                 | ꜛ                        | ꜛ                           | ✅         |
+| → Wildfly <= 26                                  | `~> 1.2.0` (EOL)         | JRuby 9.4 (EOL), Java <= 17 | ❌         |
+| → JBoss EAP 7.4                                  | ꜛ                        | ꜛ                           | ❌         |
+| 💻 Rack 3.x support requried                     | `~> 1.3.0` or `~> 2.0.0` | JRuby 10.0+, Java 21+       | ✅         |
+| 💻 Servlet API <= 3.0 container                  | `~> 1.2.0` (EOL)         | Rack 2.2 only               | ❌         |
+| ☕️ JRuby 9.3, 9.4 or Java < 21                   | `~> 1.2.0` (EOL)         | Rack 2.2 only               | ❌         |
+| ☕️ JRuby 9.2                                     | `~> 1.1.0` (EOL)         | Rack <= 2.2 only            | ❌         |
 
-This ignores use of the Tomcat Migration Tool to convert a `javax`-namespace WAR to a `jakarta`-namespace WAR, which is 
-untested with JRuby-Rack and likely does not work correctly with JRuby's Ruby-to-Java interop.
+[^tc]: ignores use of the Tomcat Migration Tool to convert a `javax`-namespace WAR to a `jakarta`-namespace WAR, which is
+  untested with JRuby-Rack and likely does not work correctly with JRuby's Ruby-to-Java interop.
 
-## Getting Started
+[^s]: ☑️ = best efforts, not officially validated against
 
-The most-common way to use JRuby-Rack with a Java server is to get [Warbler][1].
+## Usage
 
-Warbler depends on the latest version of JRuby-Rack and ensures it gets placed
-in your WAR file when it gets built.
+### Installation via Bundler
 
 If you're assembling your own WAR using other means, you can install the
-**jruby-rack** gem. It provides a method to locate the jar file:
+**jruby-rack** gem. We recommend use of `bundler`-based applications:
+
+```ruby
+gem 'jruby-rack', '~> 2.0.0'
+#gem 'rack', '~> 2.2.0' # If you want to restrict to a particular Rack version
+```
+
+If necessary it provides a method to locate the jar file:
 
 ```ruby
 require 'jruby-rack'
 FileUtils.cp JRubyJars.jruby_rack_jar_path, '.'
 ```
 
-Otherwise you'll need to download the latest [jar release][2], drop it into the
-`WEB-INF/lib` directory and configure the `RackFilter` in your application's
-`web.xml` (see following examples).
+### Installation via direct jar with an embedded webservers
 
-### Rails
+If embedding your own webserver (e.g via Jetty, or Spring Boot) in a wider Java application you'll need to download the 
+latest [jar release][2], drop it into the `WEB-INF/lib` directory and configure the `RackFilter` in your application's
+`web.xml` (see examples below).
 
-Here's sample `web.xml` configuration for Rails. Note the environment and
-min/max runtime parameters. For **multi-threaded** (a.k.a. `threadsafe!`)
-Rails with a single runtime, set min/max both to 1. Otherwise, define the size
-of the runtime pool as you wish.
+When consuming the jar directly, your application will still need to have the `rack` gem onto the
+Ruby `GEM_PATH` via Bundler or similar mechanism, so JRuby can locate it during boot.
+
+If you use Maven or Gradle to package your war, the jar release can be consumed from Maven Central:
+
+Maven:
+```xml
+<dependency>
+  <groupId>org.jruby.rack</groupId>
+  <artifactId>jruby-rack</artifactId>
+  <version>2.0.1</version>
+</dependency>
+```
+
+Gradle:
+```groovy
+implementation 'org.jruby.rack:jruby-rack:2.0.1'
+```
+
+### Configuration for Rails
+
+Here's a sample `web.xml` configuration for Rails. Note the environment and min/max runtime parameters. 
+For **multi-threaded** (a.k.a. `threadsafe!`) Rails with a single runtime, set min/max both to 1. Otherwise, define 
+the size of the runtime pool as you wish.
 
 ```xml
 <context-param>
@@ -109,7 +169,7 @@ of the runtime pool as you wish.
 </listener>
 ```
 
-### (Other) Rack Applications
+### Configuration for (other) Rack Applications
 
 The main difference when using a non-Rails Rack application is that JRuby-Rack
 looks for a "rackup" file named `config.ru` in  `WEB-INF/config.ru` or
@@ -134,13 +194,13 @@ looks for a "rackup" file named `config.ru` in  `WEB-INF/config.ru` or
 If you don't have a `config.ru` or don't want to include it in your web app, you
 can embed it directly in the `web.xml` as follows (using Sinatra as an example):
 
+Via Bundler:
 ```xml
 <context-param>
   <param-name>rackup</param-name>
   <param-value>
-    require 'rubygems'
-    gem 'sinatra', '~&gt; 1.3'
-    require './lib/app'
+    require 'bundler'
+    Bundler.setup
     set :run, false
     set :environment, :production
     run Sinatra::Application
@@ -150,8 +210,7 @@ can embed it directly in the `web.xml` as follows (using Sinatra as an example):
 
 Be sure to escape angle-brackets for XML!
 
-
-## Servlet Filter
+### Servlet Filter
 
 JRuby-Rack's main mode of operation is as a filter. This allows requests for
 static content to pass through and be served by the application server.
@@ -179,7 +238,7 @@ using is `org.jruby.rack.RackFilter`, the filter supports the following
 The application can also be configured to dispatch through a servlet instead of
 a filter, the servlet class name is `org.jruby.rack.RackServlet`.
 
-## Servlet Environment Integration
+### Servlet Environment Integration
 
 - servlet context is accessible to any application through the Rack environment
   variable `java.servlet_context` (as well as the `$servlet_context` global).
@@ -194,7 +253,7 @@ a filter, the servlet class name is `org.jruby.rack.RackServlet`.
   gem - Rails depends on it transitively, but plain Rack applications
   configuring `java_servlet_store` need to add it to their Gemfile.
 
-## Rails
+### Rails
 
 Several aspects of Rails are automatically set up for you.
 
@@ -203,7 +262,7 @@ Several aspects of Rails are automatically set up for you.
 - `Rails.logger` output is redirected to the application server log.
 - Page caching and asset directories are configured appropriately.
 
-## JRuby Runtime Management
+### JRuby Runtime Management
 
 JRuby runtime management and pooling is done automatically by the framework.
 For Rack-only applications (and Rails ones from jruby-rack >= 1.3), a single 
@@ -218,7 +277,7 @@ by setting `jruby.min.runtimes` equal to `jruby.max.runtimes`. You might also
 want to consider tuning the `jruby.runtime.acquire.timeout` parameter to not
 wait too long when all (max) runtimes from the pool are busy.
 
-## JRuby-Rack Configuration
+### JRuby-Rack Configuration
 
 JRuby-Rack can be configured by setting these key value pairs either
 as context init parameters in web.xml or as VM-wide system properties.
@@ -283,7 +342,7 @@ as context init parameters in web.xml or as VM-wide system properties.
   Thus an alternate pure 'servlet' env "conversion" is provided that maps servlet
   parameters (and cookies) directly to Rack params, avoiding Rack's input parsing.
 
-## Initialization
+### Initialization
 
 There are often cases where you need to perform custom initialization of the
 Ruby environment before booting the application. You can create a file called
@@ -296,7 +355,7 @@ with other Ruby web servers. For applications depending on `jruby-rack` via jar 
 this means having `rack` in the `Gemfile` (usually implied by the web framework); 
 or available on the application's gem path.
 
-## Logging
+### Logging
 
 JRuby-Rack sets up a delegate logger for Rails that sends logging output to
 `jakarta.servlet.ServletContext#log` by default. If you wish to use a different
@@ -320,7 +379,7 @@ For those loggers that require a specific named logger, set it with the
 
 Some example demo applications are available at [./examples](./examples).
 
-## Building
+## Development
 
 Checkout the JRuby-Rack code using [git](http://git-scm.com/) :
 
