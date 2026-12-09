@@ -24,6 +24,10 @@ For more information on Rack, visit http://rack.github.io/.
 
 ### Which version to use?
 
+> [!NOTE]
+> JRuby-Rack 1.2 is end-of-life (EOL) in December 2026, and future releases will only be commercially sponsored. All users
+> are recommended to migrate to the 1.3.x or 2.0.x branches, which require JRuby 10.0+ and Java 21+.
+
 | Situation                                           | Version                  | Implied Requirements  |
 |-----------------------------------------------------|--------------------------|-----------------------| 
 | Servlet 5.0+ container (`jakarta.` namespace)       | `~> 2.0.0`               | JRuby 10.0+, Java 21+ |
